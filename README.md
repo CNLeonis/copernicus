@@ -2,6 +2,10 @@
 
 Aplikacja wskazuje obszary Opola o ograniczonej dostępności sklepów spożywczych, szkół lub przystanków komunikacji publicznej na podstawie zaimportowanych danych. Import podstawowy używa OpenStreetMap; punkty sklepów i szkół można uzupełnić z Overture Places, a przystanki z danych MZK Opole. Klastry K-Means grupują podobne obszary; niezależne reguły oceniają dostępność. Brak punktu w danych nie dowodzi, że usługi nie ma w rzeczywistości.
 
+## Wersja online
+
+Aplikację można obejrzeć i wypróbować bez instalacji: **[Otwórz Copernicus](https://cnleonis.github.io/copernicus/)**. Na stronie dostępne są mapa Opola, analiza dostępności usług dla wybranego punktu oraz warstwa klastrów K-Means.
+
 ## Uruchomienie
 
 ```sh
