@@ -11,6 +11,17 @@ const categories = [
 const classes = { high: 'Wysoka', medium: 'Średnia', low: 'Niska', no_data: 'Brak danych' }
 
 export default function Prototype() {
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem('copernicus-theme')
+      if (saved === 'light' || saved === 'dark') return saved
+    } catch { /* Storage may be unavailable in private sessions. */ }
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  })
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try { localStorage.setItem('copernicus-theme', theme) } catch { /* Optional preference. */ }
+  }, [theme])
   const [point, setPoint] = useState(null)
   const [radius, setRadius] = useState(500)
   const [result, setResult] = useState(null)
@@ -74,13 +85,23 @@ export default function Prototype() {
   const unknown = categories.filter(([, count]) => features[count] == null)
   const kmeans = result?.clustering?.find(item => item.algorithm === 'kmeans')
 
-  return <main className="prototype">
+  return <div className="atlas-app" data-theme={theme}>
+    <header className="atlas-header">
+      <a className="atlas-brand" href="#atlas-main"><span aria-hidden="true">c.</span>copernicus <small>ATLAS MIEJSKI</small></a>
+      <div className="header-actions"><span className="city-tag">Opole, Polska</span>
+        <button type="button" className="theme-toggle" role="switch" aria-checked={theme === 'dark'} aria-label="Tryb nocny"
+          onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')}>
+          <span aria-hidden="true">{theme === 'dark' ? '☾' : '☀'}</span>
+          <span>{theme === 'dark' ? 'Noc' : 'Dzień'}</span><span className="switch-track" aria-hidden="true"><span /></span>
+        </button>
+      </div>
+    </header>
+    <main id="atlas-main" className="prototype">
     <aside className="panel">
-      <h1>Dostępność usług w Opolu</h1>
-      <p>{apiConfigured
-        ? 'Prototyp na rzeczywistych danych. Kliknij miejsce na mapie.'
-        : 'Podgląd mapy. Analizy wymagają podłączenia serwera analitycznego.'}</p>
-      <section>
+      <div className="panel-intro"><span className="eyebrow">Odkrywaj Opole</span>
+      <h1>Co masz<br />w swojej okolicy?</h1>
+      <p>Wybierz punkt na mapie i sprawdź dostępność codziennych usług.</p></div>
+      <section className="location-section">
         <h2>Wybrany punkt</h2>
         <p>{point ? `${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}` : 'Nie wybrano punktu.'}</p>
         <label htmlFor="radius">Promień wokół punktu</label>
@@ -89,12 +110,20 @@ export default function Prototype() {
         }}>
           {[250, 500, 1000].map(value => <option key={value} value={value}>{value} m</option>)}
         </select>
-        <p className="note">Niebieski okrąg: zasięg w linii prostej.</p>
+        <p className="note">Okrąg na mapie: zasięg w linii prostej.</p>
       </section>
       <div aria-live="polite" aria-busy={loading}>
         {loading && <p role="status">Obliczanie dostępności…</p>}
         {error && <p role="alert" className="error">{error}</p>}
         {result && <>
+          <section className="verdict-section">
+            <h2>Ocena punktu w promieniu {result.point_assessment?.radius_m ?? result.radius_m} m</h2>
+            <p className="verdict-value"><span>Ocena według reguł GIS: </span><strong>{classes[result.point_assessment?.accessibility_class] ?? 'Brak danych'}</strong>.</p>
+            <p className="note">Ocena dotyczy klikniętego punktu i wybranego promienia.</p>
+            <details><summary>Jak powstaje ocena?</summary>
+              <p>Niska — w wybranym promieniu brakuje co najmniej dwóch kategorii usług; średnia — brakuje jednej; wysoka — znaleziono wszystkie trzy. Jeśli brakuje danych i nie można rozstrzygnąć oceny, wynik to „Brak danych”.</p>
+            </details>
+          </section>
           <section>
             <h2>Usługi do {result.radius_m} m od punktu</h2>
             <table>
@@ -110,15 +139,8 @@ export default function Prototype() {
             {unknown.length > 0 && <p>Brak danych dla: {unknown.map(([name]) => name.toLowerCase()).join(', ')}.</p>}
             <p className="note">Odległość do najbliższej usługi może przekraczać wybrany promień. Brak w danych nie dowodzi rzeczywistego braku usługi.</p>
           </section>
-          <section>
-            <h2>Ocena punktu w promieniu {result.point_assessment?.radius_m ?? result.radius_m} m</h2>
-            <p>Ocena według reguł GIS: <strong>{classes[result.point_assessment?.accessibility_class] ?? 'Brak danych'}</strong>.</p>
-            <p className="note">Ocena dotyczy klikniętego punktu i wybranego promienia.</p>
-            <details><summary>Jak powstaje ocena?</summary>
-              <p>Niska — w wybranym promieniu brakuje co najmniej dwóch kategorii usług; średnia — brakuje jednej; wysoka — znaleziono wszystkie trzy. Jeśli brakuje danych i nie można rozstrzygnąć oceny, wynik to „Brak danych”.</p>
-            </details>
-          </section>
-          <section>
+
+          <section className="model-section">
             <h2>Klaster komórki {result.cell_size_m} m</h2>
             <p>K-Means, 6 liczników: {kmeans ? `grupa ${kmeans.cluster_label}` : 'brak przypisania'}.</p>
             <p className="note">Pomarańczowy obrys pokazuje komórkę modelu. Klaster dotyczy komórki, a ocena powyżej — klikniętego punktu. Numer grupy nie oznacza jakości.</p>
@@ -132,7 +154,9 @@ export default function Prototype() {
     <div className="map-area">
       <p id="map-help">Kliknij w granicach Opola</p>
       {mapError && <p role="alert" className="error">{mapError}</p>}
-      <LocationMap point={point} onSelect={selectPoint} radius={radius} boundary={boundary} cell={cell} />
+      <LocationMap theme={theme} point={point} onSelect={selectPoint} radius={radius} boundary={boundary} cell={cell} />
     </div>
   </main>
+    <footer className="atlas-footer"><span>Copernicus · miejski atlas dostępności</span><span>Opole / OSM · Overture · MZK</span></footer>
+  </div>
 }
