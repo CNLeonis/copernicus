@@ -13,21 +13,6 @@ Repozytorium zawiera gotową, poprawioną bazę wraz z wynikami modeli. Pierwsze
 
 Interfejs: <http://localhost:5173>. API: <http://localhost:8000/docs>. Prototyp korzysta z rzeczywistego API i wymaga przygotowanej bazy. Kliknięcie mapy pokazuje liczniki i ocenę GIS dla punktu w promieniu 250, 500 lub 1000 m. Niebieski okrąg oznacza wybrany zasięg, a pomarańczowy obrys komórkę 250 m z przypisaniem do klastra. Zmiana promienia przelicza liczniki i ocenę punktu; klaster nadal dotyczy komórki.
 
-## GitHub Pages
-
-Workflow `.github/workflows/pages.yml` testuje i buduje frontend, a następnie publikuje go po pushu do `main` lub ręcznym uruchomieniu z zakładki Actions. W repozytorium wybierz **Settings → Pages → Source → GitHub Actions**. Domyślny adres tego repozytorium to <https://cnleonis.github.io/copernicus/>. Ścieżkę zasobów workflow pobiera z konfiguracji Pages.
-
-GitHub Pages udostępnia wyłącznie frontend. FastAPI i PostgreSQL/PostGIS wymagają osobnego hostingu. Bez adresu backendu strona pokazuje mapę i komunikat o niedostępności analiz; nie podstawia wyników demonstracyjnych.
-
-Po wdrożeniu backendu:
-
-1. W **Settings → Secrets and variables → Actions → Variables** dodaj `VITE_API_BASE_URL` z publicznym adresem HTTPS backendu, bez końcowego `/api`, np. `https://api.example.org` (adres przykładowy).
-2. W środowisku backendu ustaw `CORS_ORIGINS=["https://cnleonis.github.io"]`. Domena nie zawiera ścieżki `/copernicus/`. Przy własnej domenie zmień origin.
-3. Przywróć bazę zgodnie z `database/README.md` i sprawdź `/api/health` oraz `/api/boundary` na serwerze backendu.
-4. Uruchom ponownie workflow **Deploy GitHub Pages**. Zmienne `VITE_*` są odczytywane podczas budowania i są publiczne; nie umieszczaj w nich haseł ani kluczy.
-
-Lokalna kontrola wersji Pages: `npm --prefix frontend run build -- --mode pages --base /copernicus/`, potem `npm --prefix frontend run preview -- --base /copernicus/` i <http://localhost:4173/copernicus/>. Zwykłe `npm run dev` nadal używa lokalnego proxy `/api`.
-
 ## Przygotowanie bazy od źródeł (opcjonalne)
 
 ```sh
