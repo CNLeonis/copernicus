@@ -1,11 +1,11 @@
-"""Offline K-Means and HDBSCAN experiments over current GIS features."""
+"""Offline K-Means experiments over current GIS features."""
 
 import argparse
 import hashlib
 import json
 
 import numpy as np
-from sklearn.cluster import HDBSCAN, KMeans
+from sklearn.cluster import KMeans
 from sklearn.metrics import calinski_harabasz_score, davies_bouldin_score, silhouette_score
 from sklearn.preprocessing import RobustScaler, StandardScaler
 from sqlalchemy import Engine, text
@@ -16,8 +16,6 @@ from app.database import get_engine
 COUNT_COLUMNS = FEATURE_COLUMNS[3:]
 COUNT_FEATURES = set(COUNT_COLUMNS)
 DEFAULT_K_VALUES = tuple(range(2, 9))
-HDBSCAN_MIN_CLUSTER_SIZE = 30
-HDBSCAN_MIN_SAMPLES = 10
 DEFAULT_RANDOM_STATE = 42
 
 
@@ -81,25 +79,21 @@ def scale_matrix(matrix: np.ndarray, scaler_name: str = "standard") -> np.ndarra
     return scaled
 
 
-def cluster_metrics(matrix: np.ndarray, labels: np.ndarray, *, noise_label: int | None = None) -> dict:
+def cluster_metrics(matrix: np.ndarray, labels: np.ndarray) -> dict:
     """Evaluate metrics only when at least two nontrivial clusters are available."""
     labels = np.asarray(labels, dtype=int)
-    evaluated = np.ones(len(labels), dtype=bool) if noise_label is None else labels != noise_label
-    scored_matrix, scored_labels = matrix[evaluated], labels[evaluated]
-    cluster_count = len(np.unique(scored_labels))
-    valid = len(scored_labels) >= 3 and 2 <= cluster_count < len(scored_labels)
+    cluster_count = len(np.unique(labels))
+    valid = len(labels) >= 3 and 2 <= cluster_count < len(labels)
     result = {"silhouette": None, "davies_bouldin": None, "calinski_harabasz": None}
     if valid:
-        result["silhouette"] = float(silhouette_score(scored_matrix, scored_labels))
-        result["davies_bouldin"] = float(davies_bouldin_score(scored_matrix, scored_labels))
-        result["calinski_harabasz"] = float(calinski_harabasz_score(scored_matrix, scored_labels))
-    if noise_label is not None:
-        result["evaluated_fraction"] = float(evaluated.mean())
+        result["silhouette"] = float(silhouette_score(matrix, labels))
+        result["davies_bouldin"] = float(davies_bouldin_score(matrix, labels))
+        result["calinski_harabasz"] = float(calinski_harabasz_score(matrix, labels))
     return result
 
 
 def cluster_statistics(rows: list[dict], labels: np.ndarray) -> list[dict]:
-    """Summarize original GIS features, preserving HDBSCAN's -1 noise group."""
+    """Summarize original GIS features for each cluster."""
     groups: dict[int, list[dict]] = {}
     for row, label in zip(rows, labels, strict=True):
         groups.setdefault(int(label), []).append(row)
@@ -128,32 +122,21 @@ def cluster_statistics(rows: list[dict], labels: np.ndarray) -> list[dict]:
 
 
 def build_experiment_specs(
-    algorithm: str,
     *,
     k_values: tuple[int, ...] = DEFAULT_K_VALUES,
     random_state: int = DEFAULT_RANDOM_STATE,
 ) -> list[dict]:
-    if algorithm not in {"all", "kmeans", "hdbscan"}:
-        raise ValueError(f"Unknown algorithm: {algorithm}")
     specs = []
-    if algorithm in {"all", "kmeans"}:
-        for k in k_values:
-            if k >= 2:
-                specs.append({
-                    "algorithm": "kmeans", "scaler_name": "standard",
-                    "parameters": {"n_clusters": k, "init": "k-means++", "n_init": 20,
-                                   "max_iter": 300, "random_state": random_state},
-                    "random_state": random_state,
-                })
-    if algorithm in {"all", "hdbscan"}:
-        specs.append({
-            "algorithm": "hdbscan", "scaler_name": "standard",
-            "parameters": {"min_cluster_size": HDBSCAN_MIN_CLUSTER_SIZE,
-                           "min_samples": HDBSCAN_MIN_SAMPLES},
-            "random_state": None,
-        })
+    for k in k_values:
+        if k >= 2:
+            specs.append({
+                "algorithm": "kmeans", "scaler_name": "standard",
+                "parameters": {"n_clusters": k, "init": "k-means++", "n_init": 20,
+                               "max_iter": 300, "random_state": random_state},
+                "random_state": random_state,
+            })
     if not specs:
-        raise ValueError(f"No valid experiment specifications for algorithm={algorithm!r}")
+        raise ValueError("At least one k >= 2 is required")
     return specs
 
 
@@ -161,8 +144,7 @@ def run_id(cell_size_m: int, config: dict) -> str:
     """Identify one experiment configuration for one grid resolution."""
     payload = {"cell_size_m": cell_size_m, "config": config}
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    prefix = "km" if config["algorithm"] == "kmeans" else "hb"
-    return f"{prefix}-{hashlib.sha256(encoded).hexdigest()[:24]}"
+    return f"km-{hashlib.sha256(encoded).hexdigest()[:24]}"
 
 
 def _load_dataset(engine: Engine, cell_size_m: int) -> list[dict]:
@@ -192,11 +174,7 @@ def _run_config(spec: dict, sample_filter: str, feature_set: str) -> dict:
 
 
 def _fit(matrix: np.ndarray, spec: dict) -> np.ndarray:
-    if spec["algorithm"] == "kmeans":
-        model = KMeans(**spec["parameters"])
-    else:
-        model = HDBSCAN(**spec["parameters"])
-    return model.fit_predict(matrix).astype(int)
+    return KMeans(**spec["parameters"]).fit_predict(matrix).astype(int)
 
 
 def _persist_run(
@@ -215,8 +193,7 @@ def _persist_run(
         {"run_id": experiment_id, "cell_id": row["cell_id"], "cluster_label": int(label)}
         for row, label in zip(rows, labels, strict=True)
     ]
-    n_clusters = len(set(int(label) for label in labels) - {-1})
-    noise_fraction = float(np.mean(labels == -1)) if config["algorithm"] == "hdbscan" else 0.0
+    n_clusters = len(set(int(label) for label in labels))
     with engine.begin() as connection:
         exists = connection.execute(text("SELECT 1 FROM ml_runs WHERE id = :id"),
                                     {"id": experiment_id}).scalar()
@@ -237,7 +214,7 @@ def _persist_run(
             )}, sort_keys=True),
             "cell_size_m": cell_size_m, "sample_filter": config["sample_filter"],
             "scaler_name": config["scaler_name"], "random_state": config["random_state"],
-            "n_samples": len(assignments), "n_clusters": n_clusters, "noise_fraction": noise_fraction,
+            "n_samples": len(assignments), "n_clusters": n_clusters, "noise_fraction": 0.0,
             "metrics": json.dumps(metrics, allow_nan=False),
             "is_published": "feature_set" in config,
         })
@@ -261,7 +238,6 @@ def run(
     *,
     cell_size_m: int = 250,
     sample_filter: str = "all",
-    algorithm: str = "kmeans",
     k_values: tuple[int, ...] = (2,),
     feature_set: str = "counts",
     random_state: int = DEFAULT_RANDOM_STATE,
@@ -270,7 +246,7 @@ def run(
 ) -> dict:
     if feature_set not in {"counts", "all_nine"}:
         raise ValueError(f"Unknown feature set: {feature_set}")
-    if feature_set == "counts" and (algorithm != "kmeans" or k_values != (2,)):
+    if feature_set == "counts" and k_values != (2,):
         raise ValueError("The six-count default uses K-Means with k=2")
     engine = engine or get_engine()
     columns = COUNT_COLUMNS if feature_set == "counts" else FEATURE_COLUMNS
@@ -278,18 +254,17 @@ def run(
         _load_dataset(engine, cell_size_m), sample_filter, columns
     )
     matrix = feature_matrix(rows, columns)
-    specs = build_experiment_specs(algorithm, k_values=k_values, random_state=random_state)
+    specs = build_experiment_specs(k_values=k_values, random_state=random_state)
     scaler_name = "robust" if feature_set == "counts" and cell_size_m == 500 else "standard"
     scaled = scale_matrix(matrix, scaler_name)
     outputs = []
 
     for spec in specs:
         spec["scaler_name"] = scaler_name
-        if spec["algorithm"] == "kmeans" and spec["parameters"]["n_clusters"] >= len(rows):
+        if spec["parameters"]["n_clusters"] >= len(rows):
             continue
         labels = _fit(scaled, spec)
-        noise_label = -1 if spec["algorithm"] == "hdbscan" else None
-        metrics = cluster_metrics(scaled, labels, noise_label=noise_label)
+        metrics = cluster_metrics(scaled, labels)
         config = _run_config(spec, sample_filter, feature_set)
         identifier = run_id(cell_size_m, config)
         statistics = cluster_statistics(rows, labels)
@@ -304,8 +279,8 @@ def run(
             "parameters": spec["parameters"],
             "scaler_name": spec["scaler_name"],
             "n_samples": len(rows),
-            "n_clusters": len(set(labels.tolist()) - {-1}),
-            "noise_fraction": float(np.mean(labels == -1)) if noise_label is not None else 0.0,
+            "n_clusters": len(set(labels.tolist())),
+            "noise_fraction": 0.0,
             "metrics": metrics,
             "written": written,
         })
@@ -324,7 +299,6 @@ def main() -> None:
     parser.add_argument("--size", type=int, choices=(250, 500), default=250,
                         help="grid cell size in metres (default: 250)")
     parser.add_argument("--sample-filter", choices=("all", "potentially_residential"), default="all")
-    parser.add_argument("--algorithm", choices=("all", "kmeans", "hdbscan"), default="kmeans")
     parser.add_argument("--feature-set", choices=("counts", "all_nine"), default="counts")
     parser.add_argument("--k-values", nargs="+", type=int, default=[2])
     parser.add_argument("--random-state", type=int, default=DEFAULT_RANDOM_STATE)
@@ -332,7 +306,7 @@ def main() -> None:
     args = parser.parse_args()
     report = run(
         cell_size_m=args.size,
-        sample_filter=args.sample_filter, algorithm=args.algorithm,
+        sample_filter=args.sample_filter,
         k_values=tuple(args.k_values), feature_set=args.feature_set,
         random_state=args.random_state, replace=args.replace,
     )

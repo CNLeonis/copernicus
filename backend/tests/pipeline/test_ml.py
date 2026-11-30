@@ -6,6 +6,7 @@ from sqlalchemy import text
 
 from app.core.config import FEATURE_COLUMNS
 from pipeline.ml import (
+    _fit,
     build_experiment_specs,
     cluster_metrics,
     cluster_statistics,
@@ -82,37 +83,36 @@ def test_feature_matrix_log_transforms_counts_but_not_distances():
     assert np.isfinite(scale_matrix(np.vstack([matrix, matrix + 1]))).all()
 
 
-def test_experiment_specs_cover_kmeans_k2_to_k8_and_one_hdbscan_run():
-    specs = build_experiment_specs("all")
-    kmeans = [spec for spec in specs if spec["algorithm"] == "kmeans"]
-    hdbscan = [spec for spec in specs if spec["algorithm"] == "hdbscan"]
+def test_experiment_specs_cover_only_kmeans_k2_to_k8():
+    specs = build_experiment_specs()
 
-    assert len(kmeans) == 7
-    assert {spec["parameters"]["n_clusters"] for spec in kmeans} == set(range(2, 9))
-    assert len(hdbscan) == 1
-    assert hdbscan[0]["parameters"] == {"min_cluster_size": 30, "min_samples": 10}
+    assert len(specs) == 7
+    assert all(spec["algorithm"] == "kmeans" for spec in specs)
+    assert {spec["parameters"]["n_clusters"] for spec in specs} == set(range(2, 9))
 
 
-def test_metrics_handle_hdbscan_noise_and_undefined_single_cluster():
-    matrix = np.asarray([[0.0], [0.1], [0.2], [5.0], [5.1], [5.2], [99.0]])
-    labels = np.asarray([0, 0, 0, 1, 1, 1, -1])
+def test_kmeans_is_repeatable_and_metrics_handle_undefined_single_cluster():
+    matrix = np.asarray([[0.0], [0.1], [0.2], [5.0], [5.1], [5.2]])
+    spec = build_experiment_specs(k_values=(2,))[0]
+    labels = _fit(matrix, spec)
+    np.testing.assert_array_equal(labels, _fit(matrix, spec))
+    assert set(labels) == {0, 1}
 
-    metrics = cluster_metrics(matrix, labels, noise_label=-1)
+    metrics = cluster_metrics(matrix, labels)
     assert metrics["silhouette"] is not None
-    assert metrics["evaluated_fraction"] == pytest.approx(6 / 7)
 
     undefined = cluster_metrics(matrix[:3], np.asarray([0, 0, 0]))
     assert undefined == {"silhouette": None, "davies_bouldin": None, "calinski_harabasz": None}
 
 
-def test_cluster_statistics_keep_noise_and_describe_original_features():
-    rows = [sample_row("cell-a", 1), sample_row("cell-b", 3), sample_row("cell-noise", 100)]
-    stats = cluster_statistics(rows, np.asarray([0, 0, -1]))
+def test_cluster_statistics_describe_original_features():
+    rows = [sample_row("cell-a", 1), sample_row("cell-b", 3), sample_row("cell-c", 100)]
+    stats = cluster_statistics(rows, np.asarray([0, 0, 1]))
 
-    assert [row["cluster_label"] for row in stats] == [-1, 0]
-    assert stats[0]["cell_count"] == 1
-    assert stats[1]["cell_count"] == 2
-    assert stats[1]["feature_statistics"]["nearest_shop_m"]["median"] == 3.0
+    assert [row["cluster_label"] for row in stats] == [0, 1]
+    assert stats[0]["cell_count"] == 2
+    assert stats[1]["cell_count"] == 1
+    assert stats[0]["feature_statistics"]["nearest_shop_m"]["median"] == 3.0
     assert sum(row["sample_share"] for row in stats) == pytest.approx(1.0)
 
 
@@ -153,7 +153,6 @@ def test_pipeline_persists_run_assignments_and_is_idempotent(db):
     cell_size_m = seed_ml_dataset(db)
     kwargs = {
         "cell_size_m": cell_size_m,
-        "algorithm": "kmeans",
         "k_values": (2,),
         "engine": db,
     }
@@ -199,7 +198,6 @@ def test_pipeline_counts_cells_without_feature_rows_as_missing(db):
 
     result = run(
         cell_size_m=cell_size_m,
-        algorithm="kmeans",
         k_values=(2,),
         engine=db,
     )
@@ -218,7 +216,7 @@ def test_six_count_default_keeps_legacy_run_and_more_cells(db):
             "WHERE cell_id = (SELECT id FROM analysis_cells ORDER BY id LIMIT 1)"
         ))
 
-    legacy = run(cell_size_m=size, algorithm="kmeans", k_values=(2,),
+    legacy = run(cell_size_m=size, k_values=(2,),
                  feature_set="all_nine", engine=db)["runs"][0]
     default = run(cell_size_m=size, engine=db)["runs"][0]
 
