@@ -1,5 +1,7 @@
+import { apiFetch } from './api.js'
+
 async function read(url, signal) {
-  const response = await fetch(url, { signal })
+  const response = await apiFetch(url, { signal })
   if (!response.ok) throw new Error('Nie udało się pobrać klastrów K-Means.')
   return response.json()
 }

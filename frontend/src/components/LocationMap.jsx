@@ -3,6 +3,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import fadeBuffers from '../assets/opole-fade.json'
 import { loadClusters } from '../services/clusters.js'
+import { apiFetch } from '../services/api.js'
 import { intersectsCoverage } from '../services/tileCoverage.js'
 
 // Empty elements outside coverage avoid creating network requests or decoded images.
@@ -99,7 +100,7 @@ export default function LocationMap({ point, onSelect, radius = 500, boundary, c
         let offset = 0
         let total
         do {
-          const response = await fetch(`/api/services?include_buildings=true&limit=5000&offset=${offset}`, {
+          const response = await apiFetch(`/api/services?include_buildings=true&limit=5000&offset=${offset}`, {
             signal: controller.signal,
           })
           if (!response.ok) throw new Error('Services unavailable')
