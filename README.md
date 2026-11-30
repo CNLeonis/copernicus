@@ -1,6 +1,6 @@
 # Wykrywanie obszarów niedostatecznie wyposażonych w usługi
 
-Aplikacja wskazuje obszary Opola o ograniczonej dostępności sklepów spożywczych, szkół lub przystanków komunikacji publicznej na podstawie zaimportowanych danych. Import podstawowy używa OpenStreetMap; punkty sklepów i szkół można uzupełnić z Overture Places, a przystanki z danych MZK Opole. Klastry K-Means/HDBSCAN grupują podobne obszary; niezależne reguły oceniają dostępność. Brak punktu w danych nie dowodzi, że usługi nie ma w rzeczywistości.
+Aplikacja wskazuje obszary Opola o ograniczonej dostępności sklepów spożywczych, szkół lub przystanków komunikacji publicznej na podstawie zaimportowanych danych. Import podstawowy używa OpenStreetMap; punkty sklepów i szkół można uzupełnić z Overture Places, a przystanki z danych MZK Opole. Klastry K-Means grupują podobne obszary; niezależne reguły oceniają dostępność. Brak punktu w danych nie dowodzi, że usługi nie ma w rzeczywistości.
 
 ## Uruchomienie
 
@@ -42,7 +42,9 @@ docker compose run --rm backend python -m pipeline.import_mzk /app/data/raw/mzk_
 
 Źródłem pochodzenia danych jest Miejski Zakład Komunikacyjny sp. z o.o. w Opolu. Dane wytworzono 3.11.2026, pobrano 17.11.2026 i przetworzono: wybrano przystanki pasażerskie w buforze Opola, pominięto bliskie duplikaty. MZK nie odpowiada za wyniki tej analizy. Po każdym uzupełnieniu usług przelicz cechy, oceny i modele.
 
-Domyślna analiza używa siatki 250 m i K-Means (`k=2`) na sześciu licznikach sklepów, szkół i przystanków w promieniach 500 i 1000 m. Liczniki przechodzą `log1p` i `StandardScaler`; dla porównawczej siatki 500 m używany jest `RobustScaler`. Dla 500 m uruchom ponownie `features --cell-size-m 500`, `assessment --size 500` i `ml --size 500`. Starszy model dziewięciu cech oraz HDBSCAN można nadal uruchomić poleceniem `python -m pipeline.ml --feature-set all_nine --algorithm all --k-values 2 3 4 5 6 7 8`. Zapisane wcześniej wyniki pozostają dostępne po identyfikatorze przebiegu. Pobieranie danych i trening działają offline; kliknięcie mapy ich nie uruchamia. Przed zastosowaniem migracji na istniejącej bazie wykonaj jej kopię.
+Domyślna analiza używa siatki 250 m i K-Means (`k=2`) na sześciu licznikach sklepów, szkół i przystanków w promieniach 500 i 1000 m. Liczniki przechodzą `log1p` i `StandardScaler`; dla porównawczej siatki 500 m używany jest `RobustScaler`. Dla 500 m uruchom ponownie `features --cell-size-m 500`, `assessment --size 500` i `ml --size 500`. Porównanie K-Means na dziewięciu cechach jest dostępne przez `python -m pipeline.ml --feature-set all_nine --k-values 2 3 4 5 6 7 8`. Pobieranie danych i trening działają offline; kliknięcie mapy ich nie uruchamia. Przed zastosowaniem migracji na istniejącej bazie wykonaj jej kopię.
+
+HDBSCAN jest eksperymentem archiwalnym, poza bieżącym pipeline i domyślną analizą. Jego zapisane wyniki pozostają dostępne przez `/api/ml/runs?algorithm=hdbscan` i identyfikator przebiegu, wraz z oznaczeniem szumu. Kod treningu zachowuje historia Git (commit `eba33c1`), a dawny skrypt porównawczy znajduje się w `backend/archive/review_data.py`. Projekt rozwijamy zgodnie z YAGNI i KIS: tylko potrzebne funkcje i proste rozwiązania.
 
 ## Interpretacja klastrów
 

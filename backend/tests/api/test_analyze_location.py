@@ -80,7 +80,7 @@ def test_analyze_location_computes_point_features_and_missing_sources(db, db_cli
 
 
 @pytest.mark.db
-def test_analyze_location_uses_only_published_assignments_and_keeps_noise(db, db_client):
+def test_analyze_location_uses_only_default_kmeans_and_keeps_archived_runs_readable(db, db_client):
     seed_synthetic(db)
     with db.begin() as connection:
         for run_id, algorithm, label, published, parameters in (
@@ -111,10 +111,19 @@ def test_analyze_location_uses_only_published_assignments_and_keeps_noise(db, db
     assert result["clustering"] == [
         {"run_id": "SYNTHETIC-kmeans-six", "algorithm": "kmeans",
          "cluster_label": 0, "is_noise": False},
-        {"run_id": "SYNTHETIC-hdbscan-published", "algorithm": "hdbscan",
-         "cluster_label": -1, "is_noise": True},
     ]
     assert db_client.get("/api/ml/runs/SYNTHETIC-kmeans-nine").status_code == 200
+    assert db_client.get("/api/ml/runs/SYNTHETIC-hdbscan-published").status_code == 200
+    listing = db_client.get("/api/ml/runs").json()
+    assert listing["total"] == 3
+    assert all(item["algorithm"] == "kmeans" for item in listing["items"])
+    archived = db_client.get("/api/ml/runs", params={"algorithm": "hdbscan"}).json()
+    assert archived["total"] == 1
+    assert archived["items"][0]["id"] == "SYNTHETIC-hdbscan-published"
+    assignments = db_client.get("/api/ml/runs/SYNTHETIC-hdbscan-published/assignments").json()
+    assert assignments["items"] == [{"cell_id": CELL_ID, "cluster_label": -1, "is_noise": True}]
+    cell = db_client.get(f"/api/cells/{CELL_ID}").json()
+    assert cell["properties"]["clustering"] == result["clustering"]
     assert result["assessment"]["accessibility_class"] == "medium"
     assert result["point_assessment"] == {"accessibility_class": "no_data", "radius_m": 1000}
     assert "no_published_model" not in result["warnings"]

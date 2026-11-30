@@ -86,10 +86,9 @@ def _assignments(connection: Connection, cell_id: str, cell_size_m: int) -> list
         "(a.cluster_label = -1) AS is_noise "
         "FROM cluster_assignments a JOIN ml_runs r ON r.id = a.run_id "
         "WHERE a.cell_id = :cell AND r.cell_size_m = :size AND r.is_published "
-        "AND r.sample_filter = 'all' AND (r.algorithm = 'hdbscan' OR "
-        "(r.algorithm = 'kmeans' AND r.parameters->>'feature_set' = 'counts_six' "
-        "AND r.parameters->>'n_clusters' = '2')) "
-        "ORDER BY CASE WHEN r.algorithm = 'kmeans' THEN 0 ELSE 1 END, r.id"
+        "AND r.sample_filter = 'all' AND r.algorithm = 'kmeans' "
+        "AND r.parameters->>'feature_set' = 'counts_six' "
+        "AND r.parameters->>'n_clusters' = '2' ORDER BY r.id"
     ), {"cell": cell_id, "size": cell_size_m}).mappings().all()
     return [dict(row) for row in rows]
 
@@ -395,14 +394,14 @@ def cell_detail(cell_id: str, connection: ConnectionDep) -> dict:
 def ml_runs(
     connection: ConnectionDep,
     cell_size_m: CellSize | None = None,
-    algorithm: Literal["kmeans", "hdbscan"] | None = None,
+    algorithm: Literal["kmeans", "hdbscan"] = "kmeans",
     published: bool | None = None,
     limit: Annotated[int, Query(ge=1, le=ML_RUN_LIMIT)] = 100,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> dict:
     clauses = [
         "(CAST(:size AS integer) IS NULL OR r.cell_size_m = :size)",
-        "(CAST(:algorithm AS text) IS NULL OR r.algorithm = :algorithm)",
+        "r.algorithm = :algorithm",
         "(CAST(:published AS boolean) IS NULL OR r.is_published = :published)",
     ]
     params = {

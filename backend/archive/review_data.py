@@ -1,4 +1,8 @@
-"""Read-only data and clustering review for the current Opole database."""
+"""Archived nine-feature K-Means/HDBSCAN comparison, outside the current pipeline.
+
+Preserved for reference only: assumes the historical nine-feature models and contains
+historical conclusions. Do not use it to report on the current six-count K-Means model.
+"""
 
 from collections import Counter
 from datetime import date

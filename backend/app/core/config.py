@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     data_dir: Path = BACKEND_DIR / "data"
     artifacts_dir: Path = BACKEND_DIR / "artifacts"
     overpass_url: str = "https://overpass-api.de/api/interpreter"
+    cors_origins: list[str] = []
 
 
 @lru_cache

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import LocationMap from './components/LocationMap.jsx'
 import { analyzeLocation } from './services/analysis.js'
+import { apiConfigured, apiFetch } from './services/api.js'
 
 const categories = [
   ['Sklepy spożywcze', 'shops_within_radius', 'nearest_shop_m'],
@@ -32,7 +33,7 @@ export default function Prototype() {
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch('/api/boundary', { signal: controller.signal })
+    apiFetch('/api/boundary', { signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error('Nie udało się pobrać granicy Opola.')
         return response.json()
@@ -43,7 +44,7 @@ export default function Prototype() {
   }, [])
 
   useEffect(() => {
-    if (!point) return
+    if (!point || !apiConfigured) return
     const controller = new AbortController()
     setLoading(true)
     setError('')
@@ -56,7 +57,7 @@ export default function Prototype() {
         })
         if (controller.signal.aborted) return
         setResult(data)
-        const response = await fetch(`/api/cells/${encodeURIComponent(data.cell_id)}`, {
+        const response = await apiFetch(`/api/cells/${encodeURIComponent(data.cell_id)}`, {
           signal: controller.signal,
         })
         if (!response.ok) throw new Error('Wynik dostępny, ale nie udało się pobrać obrysu komórki.')
@@ -104,7 +105,7 @@ export default function Prototype() {
         <h2>Wybrany punkt</h2>
         <p>{point ? `${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}` : 'Nie wybrano punktu.'}</p>
         <label htmlFor="radius">Promień wokół punktu</label>
-        <select id="radius" value={radius} onChange={event => {
+        <select id="radius" value={radius} disabled={!apiConfigured} onChange={event => {
           setResult(null); setCell(null); setRadius(Number(event.target.value))
         }}>
           {[250, 500, 1000].map(value => <option key={value} value={value}>{value} m</option>)}

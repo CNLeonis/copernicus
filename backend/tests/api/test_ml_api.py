@@ -11,7 +11,7 @@ pytestmark = pytest.mark.db
 
 def seed_run(db):
     size = seed_ml_dataset(db)
-    result = run(cell_size_m=size, algorithm="kmeans", k_values=(2,),
+    result = run(cell_size_m=size, k_values=(2,),
                  feature_set="all_nine", engine=db)
     return size, result["runs"][0]["id"]
 

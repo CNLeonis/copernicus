@@ -1,4 +1,5 @@
 import demoResponse from '../mocks/analyze-location.json'
+import { apiFetch } from './api.js'
 
 // Set VITE_ANALYSIS_SOURCE=api to use stored analyses.
 export const analysisSource = import.meta.env.VITE_ANALYSIS_SOURCE === 'api' ? 'api' : 'demo'
@@ -13,7 +14,7 @@ export async function analyzeLocation(point, { signal, radiusM = 1000, source = 
   if (!isValidPoint(point)) throw new Error('Nieprawidłowe współrzędne punktu.')
   if (source === 'demo') return structuredClone(demoResponse)
 
-  const response = await fetch('/api/analyze-location', {
+  const response = await apiFetch('/api/analyze-location', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
