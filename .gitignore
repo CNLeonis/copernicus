@@ -8,6 +8,8 @@
 __pycache__/
 *.py[cod]
 .venv/
+.report-tools/
+docs
 .pytest_cache/
 !/backend/tests/conftest.py
 
