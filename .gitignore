@@ -10,6 +10,8 @@ __pycache__/
 .venv/
 .report-tools/
 docs
+/presentation/README.md
+/presentation/template_background.png
 .pytest_cache/
 !/backend/tests/conftest.py
 
