@@ -1,0 +1,714 @@
+{
+  "created_at_utc": "2026-11-30T15:48:51.283451+00:00",
+  "commit": "0c9966a11b4d52ab7b4dc8c60bea5e870ca8d307",
+  "snapshot_sha256": "b6af3041e07a4ec7b210e61d8b84ae412f212f6ad534822b9f9e8ffc261d77e6",
+  "python": "3.12.16",
+  "numpy": "2.5.4",
+  "sklearn": "1.9.1",
+  "database": [
+    "PostgreSQL 17.5 (Debian 17.5-1.pgdg110+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 10.2.1-6) 10.2.1 20210110, 64-bit",
+    "POSTGIS=\"3.5.2 dea6d0a\" [EXTENSION] PGSQL=\"170\" GEOS=\"3.9.0-CAPI-1.16.2\" PROJ=\"7.2.1 NETWORK_ENABLED=OFF URL_ENDPOINT=https://cdn.proj.org USER_WRITABLE_DIRECTORY=/var/lib/postgresql/.local/share/proj DATABASE_PATH=/usr/share/proj/proj.db\" (compiled against PROJ 7.2.1) LIBXML=\"2.9.10\" LIBJSON=\"0.15\" LIBPROTOBUF=\"1.3.3\" WAGYU=\"0.5.0 (Internal)\" TOPOLOGY"
+  ],
+  "features": [
+    "shops_500m",
+    "shops_1000m",
+    "schools_500m",
+    "schools_1000m",
+    "bus_stops_500m",
+    "bus_stops_1000m"
+  ],
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "k_values": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "parameters": {
+    "init": "k-means++",
+    "n_init": 20,
+    "max_iter": 300,
+    "algorithm": "lloyd",
+    "tol": 0.0001
+  },
+  "services": [
+    {
+      "category": "bus_stop",
+      "inside_city": false,
+      "n": 99
+    },
+    {
+      "category": "bus_stop",
+      "inside_city": true,
+      "n": 554
+    },
+    {
+      "category": "school",
+      "inside_city": false,
+      "n": 12
+    },
+    {
+      "category": "school",
+      "inside_city": true,
+      "n": 55
+    },
+    {
+      "category": "shop",
+      "inside_city": false,
+      "n": 34
+    },
+    {
+      "category": "shop",
+      "inside_city": true,
+      "n": 258
+    }
+  ],
+  "published_runs": [
+    {
+      "id": "km-a050635f1aced6446bec447a",
+      "algorithm": "kmeans",
+      "parameters": {
+        "init": "k-means++",
+        "n_init": 20,
+        "max_iter": 300,
+        "n_clusters": 2,
+        "feature_set": "counts_six",
+        "random_state": 42
+      },
+      "cell_size_m": 500,
+      "sample_filter": "all",
+      "scaler_name": "robust",
+      "random_state": 42,
+      "n_samples": 669,
+      "n_clusters": 2,
+      "noise_fraction": 0.0,
+      "metrics": {
+        "silhouette": 0.5636405707042235,
+        "davies_bouldin": 0.7858302738152382,
+        "calinski_harabasz": 748.0140237943566
+      },
+      "is_published": true
+    },
+    {
+      "id": "km-b6cf7a25192227b7dc62529b",
+      "algorithm": "kmeans",
+      "parameters": {
+        "init": "k-means++",
+        "n_init": 20,
+        "max_iter": 300,
+        "n_clusters": 2,
+        "random_state": 42
+      },
+      "cell_size_m": 250,
+      "sample_filter": "all",
+      "scaler_name": "standard",
+      "random_state": 42,
+      "n_samples": 2063,
+      "n_clusters": 2,
+      "noise_fraction": 0.0,
+      "metrics": {
+        "silhouette": 0.39914357018561747,
+        "davies_bouldin": 1.003757385928872,
+        "calinski_harabasz": 1690.4041907241376
+      },
+      "is_published": true
+    },
+    {
+      "id": "km-ce560b699736e834de687787",
+      "algorithm": "kmeans",
+      "parameters": {
+        "init": "k-means++",
+        "n_init": 20,
+        "max_iter": 300,
+        "n_clusters": 2,
+        "random_state": 42
+      },
+      "cell_size_m": 500,
+      "sample_filter": "all",
+      "scaler_name": "standard",
+      "random_state": 42,
+      "n_samples": 531,
+      "n_clusters": 2,
+      "noise_fraction": 0.0,
+      "metrics": {
+        "silhouette": 0.405776257580148,
+        "davies_bouldin": 0.9926149253447182,
+        "calinski_harabasz": 422.8842383948252
+      },
+      "is_published": true
+    },
+    {
+      "id": "km-e8e31e012f2bb2c195e315f6",
+      "algorithm": "kmeans",
+      "parameters": {
+        "init": "k-means++",
+        "n_init": 20,
+        "max_iter": 300,
+        "n_clusters": 2,
+        "feature_set": "counts_six",
+        "random_state": 42
+      },
+      "cell_size_m": 250,
+      "sample_filter": "all",
+      "scaler_name": "standard",
+      "random_state": 42,
+      "n_samples": 2534,
+      "n_clusters": 2,
+      "noise_fraction": 0.0,
+      "metrics": {
+        "silhouette": 0.5206750571366529,
+        "davies_bouldin": 0.9003500641436653,
+        "calinski_harabasz": 2457.3011301468264
+      },
+      "is_published": true
+    }
+  ],
+  "grids": {
+    "250": {
+      "sample_counts": {
+        "grid_cells": 2632,
+        "excluded_sliver": 98,
+        "included_cells": 2534,
+        "sample_filter_excluded": 0,
+        "missing_feature_excluded": 0,
+        "non_finite_feature_excluded": 0,
+        "n_samples": 2534
+      },
+      "all_nine_sample_counts": {
+        "grid_cells": 2632,
+        "excluded_sliver": 98,
+        "included_cells": 2534,
+        "sample_filter_excluded": 0,
+        "missing_feature_excluded": 471,
+        "non_finite_feature_excluded": 0,
+        "n_samples": 2063
+      },
+      "scaler": "StandardScaler",
+      "best_k": 2,
+      "profiles_k2_seed42": [
+        {
+          "cluster_label": 0,
+          "cell_count": 1968,
+          "area_m2": 113418111.77727415,
+          "sample_share": 0.77663772691397,
+          "feature_statistics": {
+            "nearest_shop_m": {
+              "median": 1003.2524796655966,
+              "q1": 691.5286479193273,
+              "q3": 1379.4583420352742,
+              "min": 59.74902610152192,
+              "max": 2466.1331381969617,
+              "missing": 52
+            },
+            "nearest_school_m": {
+              "median": 1418.4143035879213,
+              "q1": 1028.648348301343,
+              "q3": 1840.5938759752603,
+              "min": 96.20687541722775,
+              "max": 3419.250202437614,
+              "missing": 459
+            },
+            "nearest_bus_stop_m": {
+              "median": 625.352849476689,
+              "q1": 353.6197347124771,
+              "q3": 1005.0742888484776,
+              "min": 3.312338645404114,
+              "max": 2451.313276769457,
+              "missing": 31
+            },
+            "shops_500m": {
+              "median": 0.0,
+              "q1": 0.0,
+              "q3": 0.0,
+              "min": 0.0,
+              "max": 5.0,
+              "missing": 0
+            },
+            "shops_1000m": {
+              "median": 0.0,
+              "q1": 0.0,
+              "q3": 2.0,
+              "min": 0.0,
+              "max": 16.0,
+              "missing": 0
+            },
+            "schools_500m": {
+              "median": 0.0,
+              "q1": 0.0,
+              "q3": 0.0,
+              "min": 0.0,
+              "max": 1.0,
+              "missing": 0
+            },
+            "schools_1000m": {
+              "median": 0.0,
+              "q1": 0.0,
+              "q3": 0.0,
+              "min": 0.0,
+              "max": 5.0,
+              "missing": 0
+            },
+            "bus_stops_500m": {
+              "median": 0.0,
+              "q1": 0.0,
+              "q3": 2.0,
+              "min": 0.0,
+              "max": 10.0,
+              "missing": 0
+            },
+            "bus_stops_1000m": {
+              "median": 5.0,
+              "q1": 0.0,
+              "q3": 9.0,
+              "min": 0.0,
+              "max": 56.0,
+              "missing": 0
+            }
+          },
+          "assessment_counts": {
+            "low": 998,
+            "medium": 933,
+            "high": 37
+          },
+          "low_potentially_residential": 230
+        },
+        {
+          "cluster_label": 1,
+          "cell_count": 566,
+          "area_m2": 35184645.48676335,
+          "sample_share": 0.22336227308603,
+          "feature_statistics": {
+            "nearest_shop_m": {
+              "median": 260.68563113730517,
+              "q1": 142.31759673642884,
+              "q3": 393.5926560928675,
+              "min": 5.421068431308404,
+              "max": 874.2724540447053,
+              "missing": 0
+            },
+            "nearest_school_m": {
+              "median": 453.09249929051964,
+              "q1": 278.51033518031386,
+              "q3": 682.6415070042166,
+              "min": 8.558520777600197,
+              "max": 2507.681016720621,
+              "missing": 8
+            },
+            "nearest_bus_stop_m": {
+              "median": 191.949876925984,
+              "q1": 119.15586204910691,
+              "q3": 276.6137663035122,
+              "min": 12.005309267418433,
+              "max": 650.1785392365467,
+              "missing": 0
+            },
+            "shops_500m": {
+              "median": 3.0,
+              "q1": 2.0,
+              "q3": 6.0,
+              "min": 0.0,
+              "max": 45.0,
+              "missing": 0
+            },
+            "shops_1000m": {
+              "median": 12.0,
+              "q1": 6.0,
+              "q3": 26.0,
+              "min": 2.0,
+              "max": 74.0,
+              "missing": 0
+            },
+            "schools_500m": {
+              "median": 1.0,
+              "q1": 0.0,
+              "q3": 1.0,
+              "min": 0.0,
+              "max": 10.0,
+              "missing": 0
+            },
+            "schools_1000m": {
+              "median": 2.0,
+              "q1": 1.0,
+              "q3": 6.0,
+              "min": 0.0,
+              "max": 22.0,
+              "missing": 0
+            },
+            "bus_stops_500m": {
+              "median": 6.5,
+              "q1": 5.0,
+              "q3": 10.0,
+              "min": 0.0,
+              "max": 46.0,
+              "missing": 0
+            },
+            "bus_stops_1000m": {
+              "median": 26.0,
+              "q1": 18.0,
+              "q3": 38.0,
+              "min": 4.0,
+              "max": 70.0,
+              "missing": 0
+            }
+          },
+          "assessment_counts": {
+            "medium": 87,
+            "high": 479
+          },
+          "low_potentially_residential": 0
+        }
+      ],
+      "published_agreement": [
+        {
+          "run_id": "km-e8e31e012f2bb2c195e315f6",
+          "ari": 1.0
+        }
+      ],
+      "repeatability_passed": true,
+      "correlation_log_counts": [
+        [
+          1.0,
+          0.7957372950832728,
+          0.6858857683643094,
+          0.6910332933825001,
+          0.6804410960347762,
+          0.586760910486452
+        ],
+        [
+          0.7957372950832728,
+          1.0,
+          0.6032835715655047,
+          0.7821682250356953,
+          0.7067215210015826,
+          0.787211009507934
+        ],
+        [
+          0.6858857683643094,
+          0.6032835715655047,
+          1.0,
+          0.7358000247288646,
+          0.47788735049655723,
+          0.4226583032205452
+        ],
+        [
+          0.6910332933825002,
+          0.7821682250356953,
+          0.7358000247288646,
+          1.0,
+          0.5341073821387546,
+          0.5781130062428754
+        ],
+        [
+          0.6804410960347762,
+          0.7067215210015825,
+          0.4778873504965571,
+          0.5341073821387546,
+          0.9999999999999999,
+          0.7704577789810276
+        ],
+        [
+          0.586760910486452,
+          0.787211009507934,
+          0.42265830322054515,
+          0.5781130062428755,
+          0.7704577789810276,
+          0.9999999999999998
+        ]
+      ],
+      "scaler_center": [
+        0.3983939796822289,
+        1.0171741508797665,
+        0.13357018183270897,
+        0.40030322451776895,
+        0.8519053721518051,
+        1.8713837019702573
+      ],
+      "scaler_scale": [
+        0.73636313343132,
+        1.1077038253585882,
+        0.3752996038790278,
+        0.6744014963983993,
+        0.931567951594337,
+        1.1993065428718601
+      ]
+    },
+    "500": {
+      "sample_counts": {
+        "grid_cells": 708,
+        "excluded_sliver": 39,
+        "included_cells": 669,
+        "sample_filter_excluded": 0,
+        "missing_feature_excluded": 0,
+        "non_finite_feature_excluded": 0,
+        "n_samples": 669
+      },
+      "all_nine_sample_counts": {
+        "grid_cells": 708,
+        "excluded_sliver": 39,
+        "included_cells": 669,
+        "sample_filter_excluded": 0,
+        "missing_feature_excluded": 138,
+        "non_finite_feature_excluded": 0,
+        "n_samples": 531
+      },
+      "scaler": "RobustScaler",
+      "best_k": 2,
+      "profiles_k2_seed42": [
+        {
+          "cluster_label": 0,
+          "cell_count": 546,
+          "area_m2": 118090264.62766583,
+          "sample_share": 0.8161434977578476,
+          "feature_statistics": {
+            "nearest_shop_m": {
+              "median": 999.4728919794625,
+              "q1": 669.7772750042614,
+              "q3": 1357.3557871721591,
+              "min": 19.58063572654551,
+              "max": 2389.291947595299,
+              "missing": 19
+            },
+            "nearest_school_m": {
+              "median": 1350.123707309861,
+              "q1": 959.8230304225224,
+              "q3": 1823.356471086428,
+              "min": 174.4322555701782,
+              "max": 3118.7567383802216,
+              "missing": 135
+            },
+            "nearest_bus_stop_m": {
+              "median": 608.4537326982156,
+              "q1": 334.0096079139154,
+              "q3": 980.2108838743301,
+              "min": 17.089181019231116,
+              "max": 2379.190644157834,
+              "missing": 9
+            },
+            "shops_500m": {
+              "median": 0.0,
+              "q1": 0.0,
+              "q3": 0.0,
+              "min": 0.0,
+              "max": 3.0,
+              "missing": 0
+            },
+            "shops_1000m": {
+              "median": 0.0,
+              "q1": 0.0,
+              "q3": 2.0,
+              "min": 0.0,
+              "max": 16.0,
+              "missing": 0
+            },
+            "schools_500m": {
+              "median": 0.0,
+              "q1": 0.0,
+              "q3": 0.0,
+              "min": 0.0,
+              "max": 3.0,
+              "missing": 0
+            },
+            "schools_1000m": {
+              "median": 0.0,
+              "q1": 0.0,
+              "q3": 0.0,
+              "min": 0.0,
+              "max": 4.0,
+              "missing": 0
+            },
+            "bus_stops_500m": {
+              "median": 0.0,
+              "q1": 0.0,
+              "q3": 2.0,
+              "min": 0.0,
+              "max": 10.0,
+              "missing": 0
+            },
+            "bus_stops_1000m": {
+              "median": 5.0,
+              "q1": 0.0,
+              "q3": 9.0,
+              "min": 0.0,
+              "max": 57.0,
+              "missing": 0
+            }
+          },
+          "assessment_counts": {
+            "low": 275,
+            "medium": 250,
+            "high": 21
+          },
+          "low_potentially_residential": 105
+        },
+        {
+          "cluster_label": 1,
+          "cell_count": 123,
+          "area_m2": 30396860.897664465,
+          "sample_share": 0.18385650224215247,
+          "feature_statistics": {
+            "nearest_shop_m": {
+              "median": 194.2308696932231,
+              "q1": 128.51326452152102,
+              "q3": 331.57479452346166,
+              "min": 4.616145910750009,
+              "max": 648.0317877522523,
+              "missing": 0
+            },
+            "nearest_school_m": {
+              "median": 447.7808937765286,
+              "q1": 278.815678865674,
+              "q3": 674.150631563917,
+              "min": 17.757576881801647,
+              "max": 2400.32797332541,
+              "missing": 3
+            },
+            "nearest_bus_stop_m": {
+              "median": 176.97558434320678,
+              "q1": 112.80977038683898,
+              "q3": 280.410211384573,
+              "min": 17.97518025948885,
+              "max": 619.3573237039415,
+              "missing": 0
+            },
+            "shops_500m": {
+              "median": 4.0,
+              "q1": 2.0,
+              "q3": 7.0,
+              "min": 0.0,
+              "max": 37.0,
+              "missing": 0
+            },
+            "shops_1000m": {
+              "median": 15.0,
+              "q1": 7.0,
+              "q3": 29.5,
+              "min": 2.0,
+              "max": 72.0,
+              "missing": 0
+            },
+            "schools_500m": {
+              "median": 1.0,
+              "q1": 0.0,
+              "q3": 2.0,
+              "min": 0.0,
+              "max": 9.0,
+              "missing": 0
+            },
+            "schools_1000m": {
+              "median": 3.0,
+              "q1": 1.0,
+              "q3": 7.0,
+              "min": 0.0,
+              "max": 22.0,
+              "missing": 0
+            },
+            "bus_stops_500m": {
+              "median": 7.0,
+              "q1": 5.0,
+              "q3": 10.0,
+              "min": 0.0,
+              "max": 47.0,
+              "missing": 0
+            },
+            "bus_stops_1000m": {
+              "median": 27.0,
+              "q1": 18.0,
+              "q3": 39.0,
+              "min": 7.0,
+              "max": 62.0,
+              "missing": 0
+            }
+          },
+          "assessment_counts": {
+            "medium": 16,
+            "high": 107
+          },
+          "low_potentially_residential": 0
+        }
+      ],
+      "published_agreement": [
+        {
+          "run_id": "km-a050635f1aced6446bec447a",
+          "ari": 1.0
+        }
+      ],
+      "repeatability_passed": true,
+      "correlation_log_counts": [
+        [
+          1.0,
+          0.7948208315236046,
+          0.6627475160994714,
+          0.6661346641122224,
+          0.6767736946835088,
+          0.5861584558339998
+        ],
+        [
+          0.7948208315236046,
+          1.0,
+          0.6071854199574764,
+          0.7822899566771025,
+          0.707029958306491,
+          0.7808914114705695
+        ],
+        [
+          0.6627475160994714,
+          0.6071854199574764,
+          1.0,
+          0.7356170128086602,
+          0.46474228137994505,
+          0.4147567428909406
+        ],
+        [
+          0.6661346641122223,
+          0.7822899566771024,
+          0.7356170128086601,
+          1.0,
+          0.524625784316757,
+          0.5775015478746734
+        ],
+        [
+          0.6767736946835088,
+          0.7070299583064911,
+          0.46474228137994505,
+          0.524625784316757,
+          1.0,
+          0.7781248018851248
+        ],
+        [
+          0.5861584558339998,
+          0.7808914114705695,
+          0.41475674289094056,
+          0.5775015478746733,
+          0.7781248018851248,
+          1.0
+        ]
+      ],
+      "scaler_center": [
+        0.0,
+        0.6931471805599453,
+        0.0,
+        0.0,
+        0.6931471805599453,
+        2.0794415416798357
+      ],
+      "scaler_scale": [
+        0.6931471805599453,
+        1.3862943611198906,
+        1.0,
+        0.6931471805599453,
+        1.6094379124341003,
+        1.6094379124341005
+      ]
+    }
+  },
+  "dataset_sha256": "ba63a52baacef5d67fe92838d04fe8c1746a36e5ec6244170b2b78727144752c"
+}
