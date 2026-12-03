@@ -6,7 +6,7 @@ Sprawozdanie z wykonania aplikacji internetowej
 
 Politechnika Opolska · Wydział Informatyki · Analiza danych przestrzennych
 
-**[Otwórz aplikację](https://cnleonis.github.io/copernicus/)** · [Uruchomienie lokalne](#10-uruchomienie-i-publikacja) · [Wyniki analizy](#7-wyniki-i-interpretacja)
+**[Otwórz aplikację](https://cnleonis.github.io/copernicus/)** · [Prezentacja](presentation/slides) · [Uruchomienie lokalne](#10-uruchomienie-i-publikacja) · [Wyniki analizy](#7-wyniki-i-interpretacja)
 
 ## Streszczenie
 
